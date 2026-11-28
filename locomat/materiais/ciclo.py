@@ -7,13 +7,6 @@ from locomat.materiais.modelo import EstadoMaterial as E
 
 _EVENTOS = ("emprestar", "reservar", "devolver", "enviar_para_manutencao", "concluir_reparo")
 
-_TRANSICOES: dict[E, set[E]] = {
-    E.DISPONIVEL: {E.EMPRESTADO, E.RESERVADO, E.EM_MANUTENCAO},
-    E.RESERVADO: {E.EMPRESTADO, E.DISPONIVEL, E.EM_MANUTENCAO},
-    E.EMPRESTADO: {E.DISPONIVEL, E.EM_MANUTENCAO},
-    E.EM_MANUTENCAO: {E.DISPONIVEL},  # RN05: só sai da manutenção quando o reparo termina
-}
-
 
 class TransicaoInvalida(Exception):
     pass
@@ -97,4 +90,12 @@ def estado_de(estado: E) -> EstadoDoMaterial:
 
 
 def pode_transitar(origem: E, destino: E) -> bool:
-    return destino in _TRANSICOES[origem]
+    """Existe algum evento que leva de `origem` a `destino`? Pergunta ao próprio estado."""
+    estado = estado_de(origem)
+    for evento in _EVENTOS:
+        try:
+            if getattr(estado, evento)().valor == destino:
+                return True
+        except TransicaoInvalida:
+            continue
+    return False
