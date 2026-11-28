@@ -1,8 +1,7 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from locomat.historico import HistoricoService
-from locomat.materiais import (Conservacao, EstadoMaterial, MaterialInvalido, MaterialService,
-                               TipoMaterial)
+from locomat.materiais import Conservacao, EstadoMaterial, MaterialInvalido, MaterialService, TipoMaterial
 
 
 def criar_blueprint(materiais: MaterialService, historico: HistoricoService) -> Blueprint:
