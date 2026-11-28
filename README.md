@@ -3,6 +3,8 @@
 Controle de empréstimo, reserva e manutenção de materiais da Atlética Loucomotiva (UFOP/ICEA).
 Projeto da disciplina CSI410, Engenharia de Software II, 2026/2. Grupo: Rany Souza, Marco Antonio e Weder Souza.
 
+Documentação do projeto (plano e documento de arquitetura): [LocoMat-Docs](https://github.com/ranymell0/LocoMat-Docs)
+
 Esta é a **Etapa 2**: um esqueleto executável de um monolito modular em Python que atravessa todas as
 partes da arquitetura (tela, serviço, repositório, banco), com testes e integração contínua.
 Ainda não há funcionalidades completas do cliente; o fluxo mínimo é cadastrar e consultar materiais,
