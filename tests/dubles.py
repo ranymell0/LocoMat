@@ -1,0 +1,68 @@
+"""Dublês de teste (fakes) compartilhados: só substituem o que é lento, externo ou não determinístico."""
+from contextlib import contextmanager
+from dataclasses import replace
+from datetime import datetime, timezone
+
+from locomat.historico import HistoricoService
+from locomat.materiais import EstadoMaterial, Material, MaterialService, TipoMaterial
+
+
+def relogio_fixo(momento: datetime | None = None):
+    """Relógio que sempre devolve o mesmo instante (teste repetível)."""
+    fixo = momento or datetime(2026, 11, 20, 10, 0, tzinfo=timezone.utc)
+    return lambda: fixo
+
+
+@contextmanager
+def transacao_nula():
+    yield
+
+
+class RepositorioMateriaisEmMemoria:
+    """Fake da porta RepositorioMateriais."""
+
+    def __init__(self):
+        self._itens: dict[str, Material] = {}
+        self._sequencia = 0
+
+    def adicionar(self, material: Material) -> Material:
+        self._sequencia += 1
+        novo = replace(material, id=self._sequencia)
+        self._itens[novo.codigo] = novo
+        return novo
+
+    def buscar_por_codigo(self, codigo: str) -> Material | None:
+        return self._itens.get(codigo)
+
+    def listar(self, tipo: TipoMaterial | None = None,
+               estado: EstadoMaterial | None = None) -> list[Material]:
+        return sorted((m for m in self._itens.values()
+                       if (tipo is None or m.tipo == tipo) and (estado is None or m.estado == estado)),
+                      key=lambda m: m.codigo)
+
+    def atualizar_estado(self, codigo: str, estado: EstadoMaterial) -> Material:
+        atualizado = replace(self._itens[codigo], estado=estado)
+        self._itens[codigo] = atualizado
+        return atualizado
+
+
+class RepositorioHistoricoEmMemoria:
+    """Fake da porta RepositorioHistorico."""
+
+    def __init__(self):
+        self.movimentos = []
+
+    def adicionar(self, movimento):
+        movimento = replace(movimento, id=len(self.movimentos) + 1)
+        self.movimentos.append(movimento)
+        return movimento
+
+    def listar_por_material(self, material_codigo: str):
+        return [m for m in self.movimentos if m.material_codigo == material_codigo]
+
+
+def montar_materiais_em_memoria(relogio=None):
+    """Serviços de domínio ligados só a fakes: teste de unidade, sem banco."""
+    historico = HistoricoService(RepositorioHistoricoEmMemoria(), relogio or relogio_fixo())
+    servico = MaterialService(RepositorioMateriaisEmMemoria(), historico, transacao_nula)
+    return servico, historico
