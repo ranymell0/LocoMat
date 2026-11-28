@@ -1,0 +1,23 @@
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["patches", ".venv"]
+
+[tool.ruff.lint]
+# E/W: estilo, F: erros lógicos, I: ordem dos imports, B: armadilhas comuns
+select = ["E", "W", "F", "I", "B"]
+ignore = ["E741"]  # nome de variável de uma letra (l) em compreensões dos repositórios
+
+[tool.ruff.lint.isort]
+known-first-party = ["locomat"]
+
+[tool.coverage.run]
+branch = true
+source = ["locomat"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = [
+    "if __name__ == .__main__.:",
+    "\\.\\.\\.$",
+]

@@ -10,3 +10,7 @@ venv/
 dist/
 build/
 *.egg-info/
+.coverage
+htmlcov/
+coverage.xml
+.ruff_cache/

@@ -16,8 +16,22 @@ jobs:
       - name: Instalar dependências (build)
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
       - name: Verificar que o pacote importa
         run: python -c "import locomat; locomat.create_app(':memory:')"
-      - name: Executar testes (inclui as regras de dependência)
-        run: python -m unittest discover -s tests -v
+      - name: Análise estática (ruff)
+        run: ruff check .
+      - name: Executar testes com cobertura de comandos e de ramos (inclui as regras de dependência)
+        run: coverage run -m unittest discover -s tests -v
+      - name: Relatório de cobertura
+        run: |
+          coverage report
+          coverage xml
+          coverage html
+      - name: Publicar relatório de cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: |
+            coverage.xml
+            htmlcov/
