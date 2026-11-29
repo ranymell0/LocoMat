@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="h4">Reservas</h1>
+<h2 class="h6">Reservar material</h2>
+<form method="post" action="{{ url_for('reservas.reservar') }}" class="row g-2 mb-4">
+  <div class="col-md-3"><select class="form-select" name="codigo" required>
+    {% for m in materiais %}<option value="{{ m.codigo }}">{{ m.codigo }} - {{ m.nome }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-2"><input class="form-control" name="responsavel" placeholder="Responsável" required></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="inicio" required></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="fim" required></div>
+  <div class="col-md-1"><input class="form-control" name="registrado_por" placeholder="Por"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Reservar</button></div>
+</form>
+<h2 class="h6">Reservas ativas</h2>
+<table class="table table-sm">
+  <thead><tr><th>Material</th><th>Responsável</th><th>De</th><th>Até</th><th></th></tr></thead>
+  <tbody>
+  {% for r in reservas %}
+    <tr><td>{{ r.material_codigo }}</td><td>{{ r.responsavel }}</td>
+        <td>{{ r.inicio.strftime('%d/%m/%Y') }}</td><td>{{ r.fim.strftime('%d/%m/%Y') }}</td>
+        <td><form method="post" action="{{ url_for('reservas.cancelar', reserva_id=r.id) }}">
+          <button class="btn btn-sm btn-outline-danger">Cancelar</button></form></td></tr>
+  {% else %}
+    <tr><td colspan="5" class="text-muted">Nenhuma reserva ativa.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

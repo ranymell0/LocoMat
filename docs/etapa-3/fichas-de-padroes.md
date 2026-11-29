@@ -51,3 +51,29 @@ todos os tipos). Desvio em relação à Etapa 2: o documento previa prazos por t
 1 dia na bateria); a política por tipo é a mudança M01, prevista para a Etapa 4. Os valores de RN01
 (7 dias) e de RN02 (dias corridos, sem multa) são os assumidos para o incremento 1 e devem ser
 conferidos com o cliente.
+
+## Ficha 3: Repository (responsável: Weder)
+
+| Campo | Conteúdo |
+|---|---|
+| Padrão e categoria | Estrutural/arquitetural de persistência: **Repository** (porta definida pelo domínio, adaptadores na persistência) |
+| Responsável | Weder Souza |
+| Problema neste sistema | A regra RN04 (reservas do mesmo material não se sobrepõem) e o cenário C02 (integridade das reservas) precisam ser testados sem banco e, ao mesmo tempo, ser garantidos no banco real. O segredo da persistência (qual banco e como as tabelas são organizadas) não pode vazar para o módulo `reservas`. A troca de SQLite por outro banco é uma mudança provável (ADR de tecnologia). |
+| Por que este padrão | O módulo `reservas` define a porta `RepositorioReservas` (uma coleção de reservas) e só conversa com ela. O SQL fica em `locomat/persistencia/repositorio_reservas.py`; um fake em memória (`tests/dubles.py`) serve aos testes de unidade. Um contrato de testes comum garante que os dois se comportam igual. |
+| Alternativa sem o padrão | O serviço montar SQL e conhecer a tabela `reserva` (violaria a regra de dependência R1 e o segredo de `persistencia`), ou testar RN04 só com banco real, mais lento e com mais ruído a cada teste. |
+| Custo do padrão | Uma porta, duas implementações e um contrato a manter em sincronia; cada consulta nova do serviço vira um método na porta e nas duas implementações. |
+| Como será testado | `tests/contrato_reservas.py` (contrato) executado contra o fake e contra o SQL em `tests/test_repositorio_reservas.py`; `tests/test_reservas.py` (serviço com o fake); `tests/test_reservas_integracao.py` (serviço com SQL, sobreposição e atomicidade); `tests/test_web_reservas.py` (sistema). |
+
+### Participantes
+
+| Papel no padrão | Classe ou módulo do sistema | Observação |
+|---|---|---|
+| Porta (interface do repositório) | `RepositorioReservas` (`Protocol`, módulo `reservas`) | `adicionar`, `buscar`, `cancelar`, `listar_ativas_por_material`, `listar_ativas` |
+| Repositório concreto (produção) | `RepositorioReservasSQL` (módulo `persistencia`) | datas gravadas em ISO 8601 |
+| Repositório concreto (teste) | `RepositorioReservasEmMemoria` (`tests/dubles.py`) | fake, sem banco |
+| Cliente | `ReservaService` | aplica `sobrepoe` (RN04) e grava na mesma transação |
+| Regra de domínio | `sobrepoe` (`locomat/reservas/regras.py`) | função pura, testada por partições e limites |
+
+Situação na Etapa 3: implementado como previsto. Limitação: a proteção contra reservas simultâneas
+depende da transação `BEGIN IMMEDIATE` do SQLite (uma conexão, uma escrita por vez); outro banco exigiria
+restrição própria (ver ADR de persistência).

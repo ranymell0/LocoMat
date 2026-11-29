@@ -113,6 +113,37 @@ class RepositorioEmprestimosEmMemoria:
         return [e for e in self._itens if e.devolvido_em is None]
 
 
+class RepositorioReservasEmMemoria:
+    """Fake da porta RepositorioReservas (módulo reservas): mesma regra do SQL, sem banco."""
+
+    def __init__(self):
+        self._itens = []
+
+    def adicionar(self, reserva):
+        nova = replace(reserva, id=len(self._itens) + 1)
+        self._itens.append(nova)
+        return nova
+
+    def buscar(self, reserva_id: int):
+        return next((r for r in self._itens if r.id == reserva_id), None)
+
+    def cancelar(self, reserva_id: int):
+        for posicao, reserva in enumerate(self._itens):
+            if reserva.id == reserva_id:
+                self._itens[posicao] = replace(reserva, cancelada=True)
+                return self._itens[posicao]
+        raise KeyError(reserva_id)
+
+    def listar_ativas_por_material(self, material_codigo: str):
+        return sorted((r for r in self._itens
+                       if r.material_codigo == material_codigo and not r.cancelada),
+                      key=lambda r: (r.inicio, r.id))
+
+    def listar_ativas(self):
+        return sorted((r for r in self._itens if not r.cancelada),
+                      key=lambda r: (r.inicio, r.id))
+
+
 def montar_materiais_em_memoria(relogio=None):
     """Serviços de domínio ligados só a fakes: teste de unidade, sem banco."""
     historico = HistoricoService(RepositorioHistoricoEmMemoria(), relogio or relogio_fixo())
