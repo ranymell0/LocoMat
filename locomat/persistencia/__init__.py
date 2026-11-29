@@ -8,6 +8,7 @@ from locomat.persistencia.repositorio_emprestimos import RepositorioEmprestimosS
 from locomat.persistencia.repositorio_historico import RepositorioHistoricoSQL
 from locomat.persistencia.repositorio_materiais import RepositorioMateriaisSQL
 from locomat.persistencia.repositorio_reparos import RepositorioReparosSQL
+from locomat.persistencia.repositorio_reservas import RepositorioReservasSQL
 
 __all__ = ["Banco", "RepositorioEmprestimosSQL", "RepositorioHistoricoSQL",
-           "RepositorioMateriaisSQL", "RepositorioReparosSQL"]
+           "RepositorioMateriaisSQL", "RepositorioReparosSQL", "RepositorioReservasSQL"]

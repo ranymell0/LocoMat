@@ -37,6 +37,15 @@ CREATE TABLE IF NOT EXISTS emprestimo (
     registrado_por TEXT NOT NULL,
     devolvido_em TEXT
 );
+CREATE TABLE IF NOT EXISTS reserva (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    material_codigo TEXT NOT NULL,
+    responsavel TEXT NOT NULL,
+    inicio TEXT NOT NULL,
+    fim TEXT NOT NULL,
+    registrado_por TEXT NOT NULL,
+    cancelada INTEGER NOT NULL DEFAULT 0
+);
 """
 
 
