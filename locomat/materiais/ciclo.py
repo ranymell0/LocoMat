@@ -19,7 +19,8 @@ class EstadoDoMaterial:
     rotulo: str
 
     def _recusar(self, evento: str):
-        raise TransicaoInvalida(f"Não é possível {evento} um material {self.rotulo}.")
+        raise TransicaoInvalida(
+            f"Não é possível {evento.replace('_', ' ')}: o material está {self.rotulo}.")
 
     def emprestar(self) -> "EstadoDoMaterial":
         return self._recusar("emprestar")
