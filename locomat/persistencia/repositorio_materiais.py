@@ -25,6 +25,11 @@ class RepositorioMateriaisSQL:
         linha = self._banco.executar("SELECT * FROM material WHERE codigo = ?", (codigo,)).fetchone()
         return _para_material(linha) if linha else None
 
+    def atualizar_estado(self, codigo: str, estado: EstadoMaterial) -> Material:
+        self._banco.executar("UPDATE material SET estado = ? WHERE codigo = ?",
+                             (estado.value, codigo))
+        return self.buscar_por_codigo(codigo)
+
     def listar(self, tipo: TipoMaterial | None = None,
                estado: EstadoMaterial | None = None) -> list[Material]:
         sql, parametros = "SELECT * FROM material WHERE 1=1", []
