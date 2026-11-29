@@ -41,8 +41,7 @@ class ReservaService:
             raise ReservaInvalida("A data final não pode ser anterior à data inicial.")
         with self._transacao():
             material = self._materiais.obter(codigo)
-            conflito = next((r for r in self._repo.listar_ativas_por_material(material.codigo)
-                             if sobrepoe(inicio, fim, r.inicio, r.fim)), None)
+            conflito = self._buscar_conflito(material.codigo, inicio, fim)
             if conflito is not None:
                 raise ReservaConflitante(
                     f"{material.codigo} já está reservado por {conflito.responsavel} de "
@@ -68,3 +67,8 @@ class ReservaService:
 
     def listar_ativas(self) -> list[Reserva]:
         return self._repo.listar_ativas()
+
+    def _buscar_conflito(self, codigo: str, inicio: date, fim: date) -> Reserva | None:
+        """Primeira reserva ativa do material que divide algum dia com o período pedido."""
+        return next((r for r in self._repo.listar_ativas_por_material(codigo)
+                     if sobrepoe(inicio, fim, r.inicio, r.fim)), None)
