@@ -20,6 +20,14 @@ CREATE TABLE IF NOT EXISTS movimento (
     estado_resultante TEXT NOT NULL,
     registrado_em TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS reparo (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    material_codigo TEXT NOT NULL,
+    descricao TEXT NOT NULL,
+    registrado_por TEXT NOT NULL,
+    aberto_em TEXT NOT NULL,
+    concluido_em TEXT
+);
 """
 
 
