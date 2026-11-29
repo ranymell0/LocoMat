@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="h4">Manutenção</h1>
+<h2 class="h6">Registrar dano</h2>
+<form method="post" action="{{ url_for('manutencao.registrar_dano') }}" class="row g-2 mb-4">
+  <div class="col-md-3"><select class="form-select" name="codigo" required>
+    {% for m in elegiveis %}<option value="{{ m.codigo }}">{{ m.codigo }} - {{ m.nome }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-4"><input class="form-control" name="descricao" maxlength="200" placeholder="Descrição do dano" required></div>
+  <div class="col-md-2"><input class="form-control" name="registrado_por" placeholder="Registrado por"></div>
+  <div class="col-md-3"><button class="btn btn-warning w-100">Enviar para manutenção</button></div>
+</form>
+<h2 class="h6">Reparos em aberto</h2>
+<table class="table table-sm">
+  <thead><tr><th>Material</th><th>Dano</th><th>Aberto em</th><th></th></tr></thead>
+  <tbody>
+  {% for r in reparos %}
+    <tr><td>{{ r.material_codigo }}</td><td>{{ r.descricao }}</td><td>{{ r.aberto_em.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td><form method="post" action="{{ url_for('manutencao.concluir_reparo', codigo=r.material_codigo) }}">
+          <button class="btn btn-sm btn-success">Concluir reparo</button></form></td></tr>
+  {% else %}
+    <tr><td colspan="4" class="text-muted">Nenhum reparo em aberto.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
