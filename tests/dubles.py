@@ -87,6 +87,32 @@ class RepositorioReparosEmMemoria:
         return [r for r in self._itens if r.concluido_em is None]
 
 
+class RepositorioEmprestimosEmMemoria:
+    """Fake da porta RepositorioEmprestimos (módulo emprestimos)."""
+
+    def __init__(self):
+        self._itens = []
+
+    def adicionar(self, emprestimo):
+        novo = replace(emprestimo, id=len(self._itens) + 1)
+        self._itens.append(novo)
+        return novo
+
+    def buscar_ativo(self, material_codigo: str):
+        return next((e for e in self._itens
+                     if e.material_codigo == material_codigo and e.devolvido_em is None), None)
+
+    def registrar_devolucao(self, emprestimo_id: int, devolvido_em):
+        for posicao, emprestimo in enumerate(self._itens):
+            if emprestimo.id == emprestimo_id:
+                self._itens[posicao] = replace(emprestimo, devolvido_em=devolvido_em)
+                return self._itens[posicao]
+        raise KeyError(emprestimo_id)
+
+    def listar_ativos(self):
+        return [e for e in self._itens if e.devolvido_em is None]
+
+
 def montar_materiais_em_memoria(relogio=None):
     """Serviços de domínio ligados só a fakes: teste de unidade, sem banco."""
     historico = HistoricoService(RepositorioHistoricoEmMemoria(), relogio or relogio_fixo())

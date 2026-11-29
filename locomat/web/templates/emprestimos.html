@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="h4">Empréstimos</h1>
+<h2 class="h6">Registrar empréstimo</h2>
+<form method="post" action="{{ url_for('emprestimos.emprestar') }}" class="row g-2 mb-4">
+  <div class="col-md-3"><select class="form-select" name="codigo" required>
+    {% for m in disponiveis %}<option value="{{ m.codigo }}">{{ m.codigo }} - {{ m.nome }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-3"><input class="form-control" name="responsavel" placeholder="Responsável" required></div>
+  <div class="col-md-3"><input class="form-control" name="registrado_por" placeholder="Registrado por"></div>
+  <div class="col-md-3"><button class="btn btn-primary w-100">Emprestar</button></div>
+</form>
+<h2 class="h6">Empréstimos em aberto</h2>
+<table class="table table-sm">
+  <thead><tr><th>Material</th><th>Responsável</th><th>Retirada</th><th>Devolver até</th><th>Situação</th><th></th></tr></thead>
+  <tbody>
+  {% for e, atraso in linhas %}
+    <tr><td>{{ e.material_codigo }}</td><td>{{ e.responsavel }}</td>
+        <td>{{ e.retirado_em.strftime('%d/%m/%Y') }}</td><td>{{ e.prazo.strftime('%d/%m/%Y') }}</td>
+        <td>{% if atraso %}<span class="badge text-bg-danger">{{ atraso }} dia(s) de atraso</span>
+            {% else %}<span class="badge text-bg-success">no prazo</span>{% endif %}</td>
+        <td><form method="post" action="{{ url_for('emprestimos.devolver', codigo=e.material_codigo) }}">
+          <button class="btn btn-sm btn-success">Devolver</button></form></td></tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">Nenhum empréstimo em aberto.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -28,6 +28,15 @@ CREATE TABLE IF NOT EXISTS reparo (
     aberto_em TEXT NOT NULL,
     concluido_em TEXT
 );
+CREATE TABLE IF NOT EXISTS emprestimo (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    material_codigo TEXT NOT NULL,
+    responsavel TEXT NOT NULL,
+    retirado_em TEXT NOT NULL,
+    prazo TEXT NOT NULL,
+    registrado_por TEXT NOT NULL,
+    devolvido_em TEXT
+);
 """
 
 
