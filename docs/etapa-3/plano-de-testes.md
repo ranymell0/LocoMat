@@ -1,8 +1,7 @@
 # Plano de testes de desenvolvimento (Template 20, Etapa 3)
 
-> Rascunho a ser revisado pelo grupo: a escolha dos casos de teste é decisão de projeto do teste
-> (política de IA da disciplina, seção 1.8). Os hashes dos commits de TDD são preenchidos com os
-> comandos da seção "Ciclos de TDD".
+> A escolha dos casos de teste é decisão de projeto do teste do grupo (política de IA da disciplina,
+> seção 1.8). Os hashes dos commits de TDD vêm dos comandos da seção "Ciclos de TDD".
 
 Comandos (Python 3.12; instalar com `pip install -r requirements-dev.txt`):
 

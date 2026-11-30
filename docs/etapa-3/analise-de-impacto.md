@@ -1,8 +1,7 @@
 # Análise de impacto da mudança, previsão (Template 22, Etapa 3)
 
 > Registrada **antes de qualquer código da mudança**. Só a coluna "Previsto" é preenchida agora; as
-> demais colunas são da Etapa 4. Rascunho a ser revisado pelo grupo (política de IA: análise de impacto
-> é decisão do grupo).
+> demais colunas são da Etapa 4. A análise de impacto é decisão do grupo (política de IA).
 
 | Campo | Conteúdo |
 |---|---|
