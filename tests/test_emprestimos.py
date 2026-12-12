@@ -2,9 +2,9 @@
 import unittest
 from datetime import date
 
-from locomat.emprestimos import EmprestimoInvalido, EmprestimoService, PrazoPadrao
+from locomat.emprestimos import EmprestimoInvalido, EmprestimoService, PrazoPadrao, PrazoPorTipo
 from locomat.materiais import EstadoMaterial as E
-from locomat.materiais import MaterialNaoEncontrado, TransicaoInvalida
+from locomat.materiais import MaterialNaoEncontrado, TipoMaterial, TransicaoInvalida
 from tests.dubles import (
     RepositorioEmprestimosEmMemoria,
     montar_materiais_em_memoria,
@@ -129,6 +129,17 @@ class ListarAtrasadosTest(unittest.TestCase):
         servico.devolver("BOLA-001")
         calendario.hoje = date(2026, 12, 30)
         self.assertEqual(servico.listar_atrasados(), [])
+
+class PrazoPorTipoNoEmprestimoTest(unittest.TestCase):  # M01 ponta a ponta
+    def test_instrumento_recebe_prazo_de_um_dia(self):
+        politica = PrazoPorTipo({
+            TipoMaterial.ESPORTIVO: 7,
+            TipoMaterial.INSTRUMENTO_BATERIA: 1,
+        })
+        servico, materiais, _, _ = montar(politica=politica)
+        materiais.cadastrar("SURDO-01", "Surdo", "instrumento_bateria", "bom")
+        emprestimo = servico.emprestar("SURDO-01", "Ana")
+        self.assertEqual(emprestimo.prazo, date(2026, 11, 21))
 
 
 if __name__ == "__main__":
