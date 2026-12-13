@@ -130,6 +130,21 @@ class ListarAtrasadosTest(unittest.TestCase):
         calendario.hoje = date(2026, 12, 30)
         self.assertEqual(servico.listar_atrasados(), [])
 
+    def test_atrasados_agrupados_por_responsavel(self):  # M02
+        servico, materiais, _, calendario = montar()
+        materiais.cadastrar("SURDO-01", "Surdo", "instrumento_bateria", "bom")
+        materiais.cadastrar("REDE-01", "Rede", "esportivo", "bom")
+        servico.emprestar("BOLA-001", "Ana")
+        servico.emprestar("SURDO-01", "Beto")
+        servico.emprestar("REDE-01", "Ana")
+        calendario.hoje = date(2026, 11, 28)
+        grupos = servico.atrasados_por_responsavel()
+        self.assertEqual([nome for nome, _ in grupos], ["Ana", "Beto"])
+        self.assertEqual({e.material_codigo for e, _ in dict(grupos)["Ana"]},
+                         {"BOLA-001", "REDE-01"})
+        self.assertEqual(dict(grupos)["Beto"][0][1], 1)
+
+
 class PrazoPorTipoNoEmprestimoTest(unittest.TestCase):  # M01 ponta a ponta
     def test_instrumento_recebe_prazo_de_um_dia(self):
         politica = PrazoPorTipo({
