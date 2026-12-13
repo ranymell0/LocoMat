@@ -25,7 +25,7 @@ class ReservaPelaWebTest(unittest.TestCase):
         html = self.html(self.cliente.post("/reservas/1/cancelar", follow_redirects=True))
         self.assertIn("Reserva cancelada: BOLA-001 de Ana.", html)
         self.assertIn("Nenhuma reserva ativa.", html)
-        self.assertIn("cancelamento_reserva", self.html(self.cliente.get("/materiais/BOLA-001/historico")))
+        self.assertIn("liberacao_reserva", self.html(self.cliente.get("/materiais/BOLA-001/historico")))
 
     def test_periodo_sobreposto_mostra_quem_ja_reservou(self):
         self.reservar("Ana", "2026-12-10", "2026-12-15")
