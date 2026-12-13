@@ -143,6 +143,11 @@ class RepositorioReservasEmMemoria:
         return sorted((r for r in self._itens if not r.cancelada),
                       key=lambda r: (r.inicio, r.id))
 
+    def contar_ativas_por_responsavel(self, responsavel: str):
+        alvo = responsavel.casefold()
+        return sum(1 for r in self._itens
+                   if not r.cancelada and r.responsavel.casefold() == alvo)
+
 
 def montar_materiais_em_memoria(relogio=None):
     """Serviços de domínio ligados só a fakes: teste de unidade, sem banco."""

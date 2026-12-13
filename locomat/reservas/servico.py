@@ -6,7 +6,7 @@ from locomat.historico import HistoricoService
 from locomat.materiais import EstadoMaterial, MaterialService
 from locomat.reservas.modelo import Reserva
 from locomat.reservas.portas import RepositorioReservas
-from locomat.reservas.regras import sobrepoe
+from locomat.reservas.regras import excedeu_limite_de_reservas, sobrepoe
 
 
 class ReservaInvalida(ValueError):
@@ -22,7 +22,7 @@ class ReservaService:
 
     Reservas de um mesmo material nunca se sobrepõem (RN04). A checagem e a gravação
     acontecem na mesma transação, para que duas reservas simultâneas não passem juntas (C02).
-    Reservar altera o estado do material.
+    Cada pessoa tem no máximo 3 reservas ativas (M03). Reservar altera o estado do material.
     """
 
     def __init__(self, materiais: MaterialService, historico: HistoricoService,
@@ -45,6 +45,9 @@ class ReservaService:
             if material.estado not in (EstadoMaterial.DISPONIVEL, EstadoMaterial.RESERVADO):
                 raise ReservaInvalida(
                     f"Não é possível reservar: o material está {material.estado.value}.")
+            if excedeu_limite_de_reservas(self._repo.contar_ativas_por_responsavel(responsavel)):
+                raise ReservaInvalida(
+                    f"{responsavel} já possui o limite de 3 reservas ativas.")
             conflito = self._buscar_conflito(material.codigo, inicio, fim)
             if conflito is not None:
                 raise ReservaConflitante(
