@@ -103,5 +103,29 @@ class ListarTest(unittest.TestCase):
         self.assertEqual([r.responsavel for r in servico.listar_ativas()], ["Ana", "Beto"])
 
 
+class LimitePorPessoaTest(unittest.TestCase):  # M03
+    def test_quarta_reserva_ativa_da_mesma_pessoa_e_recusada(self):
+        servico, materiais, _ = montar()
+        materiais.cadastrar("REDE-01", "Rede", "esportivo", "bom")
+        materiais.cadastrar("CONE-01", "Cone", "esportivo", "bom")
+        servico.reservar("BOLA-001", "Ana", dia(1), dia(2))
+        servico.reservar("SURDO-01", "Ana", dia(3), dia(4))
+        servico.reservar("REDE-01", "Ana", dia(5), dia(6))
+        with self.assertRaises(ReservaInvalida) as ctx:
+            servico.reservar("CONE-01", "Ana", dia(7), dia(8))
+        self.assertIn("limite de 3", str(ctx.exception))
+        self.assertEqual(len(servico.listar_ativas()), 3)
+
+    def test_depois_de_cancelar_pode_reservar_de_novo(self):
+        servico, materiais, _ = montar()
+        materiais.cadastrar("REDE-01", "Rede", "esportivo", "bom")
+        a = servico.reservar("BOLA-001", "Ana", dia(1), dia(2))
+        servico.reservar("SURDO-01", "Ana", dia(3), dia(4))
+        servico.reservar("REDE-01", "Ana", dia(5), dia(6))
+        servico.cancelar(a.id)
+        servico.reservar("BOLA-001", "Ana", dia(7), dia(8))
+        self.assertEqual(len(servico.listar_ativas()), 3)
+
+
 if __name__ == "__main__":
     unittest.main()
