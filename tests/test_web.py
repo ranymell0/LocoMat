@@ -29,6 +29,16 @@ class FluxoDeCadastroPelaWebTest(unittest.TestCase):
         self.assertIn("Informe o código do material.", html)
         self.assertIn("Nenhum material cadastrado.", html)
 
+    def test_raiz_redireciona_para_materiais(self):
+        resp = self.cliente.get("/")
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(resp.headers["Location"].endswith("/materiais"))
+
+    def test_filtro_invalido_mostra_mensagem(self):
+        resp = self.cliente.get("/materiais?tipo=nao_existe", follow_redirects=True)
+        self.assertIn("Filtro inválido.", resp.get_data(as_text=True))
+
 
 if __name__ == "__main__":
     unittest.main()
+
