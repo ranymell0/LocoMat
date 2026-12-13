@@ -44,6 +44,10 @@ class EmprestimoPelaWebTest(unittest.TestCase):
         resp = self.cliente.post("/emprestimos/BOLA-001/devolver", follow_redirects=True)
         self.assertIn("Não há empréstimo em aberto para BOLA-001.", self.html(resp))
 
+    def test_pagina_de_atrasos_vazia(self):
+        html = self.html(self.cliente.get("/emprestimos/atrasos"))
+        self.assertIn("Nenhum empréstimo em atraso.", html)
+
 
 if __name__ == "__main__":
     unittest.main()

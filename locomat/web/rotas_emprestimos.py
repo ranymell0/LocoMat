@@ -13,6 +13,10 @@ def criar_blueprint_emprestimos(emprestimos: EmprestimoService, materiais: Mater
         return render_template("emprestimos.html", linhas=linhas,
                                disponiveis=materiais.listar(estado=EstadoMaterial.DISPONIVEL.value))
 
+    @bp.get("/emprestimos/atrasos")
+    def atrasos():
+        return render_template("atrasos.html", grupos=emprestimos.atrasados_por_responsavel())
+
     @bp.post("/emprestimos")
     def emprestar():
         try:
