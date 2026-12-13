@@ -43,6 +43,14 @@ class CadastroDeMaterialTest(unittest.TestCase):
         servico.cadastrar("SURDO-01", "Surdo", "instrumento_bateria", "regular")
         self.assertEqual([m.codigo for m in servico.listar(tipo="instrumento_bateria")], ["SURDO-01"])
 
+    def test_recusa_tipo_ou_conservacao_invalido(self):
+        _, servico, _ = montar()
+        with self.assertRaises(MaterialInvalido):
+            servico.cadastrar("BOLA-001", "Bola", "tipo_inventado", "bom")
+        with self.assertRaises(MaterialInvalido):
+            servico.cadastrar("BOLA-001", "Bola", "esportivo", "quebrado")
+        self.assertEqual(servico.listar(), [])
+
 
 class RastreabilidadeTest(unittest.TestCase):  # cenário C04
     def test_cadastro_gera_movimento_com_quem_registrou_data_e_estado(self):
