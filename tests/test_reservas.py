@@ -29,9 +29,8 @@ class ReservarTest(unittest.TestCase):
         ultimo = historico.listar("BOLA-001")[-1]
         self.assertEqual((ultimo.tipo, ultimo.responsavel, ultimo.registrado_por),
                          ("reserva", "Ana", "Weder"))
-        # reserva por período não muda o estado do material
-        self.assertEqual(materiais.obter("BOLA-001").estado, E.DISPONIVEL)
-        self.assertEqual(ultimo.estado_resultante, "disponivel")
+        self.assertEqual(materiais.obter("BOLA-001").estado, E.RESERVADO)
+        self.assertEqual(ultimo.estado_resultante, "reservado")
 
     def test_periodo_sobreposto_e_recusado_e_nao_e_gravado(self):  # RN04 e C02
         servico, _, historico = montar()
@@ -77,12 +76,13 @@ class ReservarTest(unittest.TestCase):
 
 class CancelarTest(unittest.TestCase):
     def test_cancelar_libera_o_periodo_e_registra_o_movimento(self):
-        servico, _, historico = montar()
+        servico, materiais, historico = montar()
         reserva = servico.reservar("BOLA-001", "Ana", dia(10), dia(15))
         cancelada = servico.cancelar(reserva.id, registrado_por="Weder")
         self.assertTrue(cancelada.cancelada)
         self.assertEqual(servico.listar_ativas(), [])
-        self.assertEqual(historico.listar("BOLA-001")[-1].tipo, "cancelamento_reserva")
+        self.assertEqual(materiais.obter("BOLA-001").estado, E.DISPONIVEL)
+        self.assertEqual(historico.listar("BOLA-001")[-1].tipo, "liberacao_reserva")
         servico.reservar("BOLA-001", "Beto", dia(12), dia(13))  # o período voltou a ficar livre
 
     def test_cancelar_reserva_inexistente_ou_ja_cancelada(self):

@@ -25,7 +25,8 @@ def _normalizar_codigo(codigo: str) -> str:
 
 class MaterialService:
     """Interface oferecida: cadastrar, listar, obter (H01 e H02) e os eventos do ciclo do
-    material: emprestar, devolver, enviar_para_manutencao e concluir_reparo (RN03 e RN05)."""
+    material: emprestar, devolver, reservar, liberar_reserva, enviar_para_manutencao e
+    concluir_reparo (RN03 e RN05)."""
 
     def __init__(self, repositorio: RepositorioMateriais, historico: HistoricoService,
                  transacao: Callable[[], AbstractContextManager]):
@@ -72,6 +73,15 @@ class MaterialService:
     def devolver(self, codigo: str, registrado_por: str = "sistema",
                  responsavel: str | None = None) -> Material:
         return self._aplicar(codigo, "devolver", "devolucao", registrado_por, responsavel)
+
+    def reservar(self, codigo: str, registrado_por: str = "sistema",
+                 responsavel: str | None = None) -> Material:
+        return self._aplicar(codigo, "reservar", "reserva", registrado_por, responsavel)
+
+    def liberar_reserva(self, codigo: str, registrado_por: str = "sistema",
+                        responsavel: str | None = None) -> Material:
+        # No State, liberar reserva é o evento "devolver" a partir de reservado.
+        return self._aplicar(codigo, "devolver", "liberacao_reserva", registrado_por, responsavel)
 
     def enviar_para_manutencao(self, codigo: str, registrado_por: str = "sistema") -> Material:
         return self._aplicar(codigo, "enviar_para_manutencao", "dano", registrado_por, None)

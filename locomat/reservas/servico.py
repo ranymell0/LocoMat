@@ -3,7 +3,7 @@ from contextlib import AbstractContextManager
 from datetime import date
 
 from locomat.historico import HistoricoService
-from locomat.materiais import MaterialService
+from locomat.materiais import EstadoMaterial, MaterialService
 from locomat.reservas.modelo import Reserva
 from locomat.reservas.portas import RepositorioReservas
 from locomat.reservas.regras import sobrepoe
@@ -22,6 +22,7 @@ class ReservaService:
 
     Reservas de um mesmo material nunca se sobrepõem (RN04). A checagem e a gravação
     acontecem na mesma transação, para que duas reservas simultâneas não passem juntas (C02).
+    Reservar altera o estado do material.
     """
 
     def __init__(self, materiais: MaterialService, historico: HistoricoService,
@@ -41,16 +42,21 @@ class ReservaService:
             raise ReservaInvalida("A data final não pode ser anterior à data inicial.")
         with self._transacao():
             material = self._materiais.obter(codigo)
+            if material.estado not in (EstadoMaterial.DISPONIVEL, EstadoMaterial.RESERVADO):
+                raise ReservaInvalida(
+                    f"Não é possível reservar: o material está {material.estado.value}.")
             conflito = self._buscar_conflito(material.codigo, inicio, fim)
             if conflito is not None:
                 raise ReservaConflitante(
                     f"{material.codigo} já está reservado por {conflito.responsavel} de "
                     f"{conflito.inicio.strftime('%d/%m/%Y')} a {conflito.fim.strftime('%d/%m/%Y')}.")
-            reserva = self._repo.adicionar(
+            if material.estado == EstadoMaterial.DISPONIVEL:
+                material = self._materiais.reservar(material.codigo, registrado_por, responsavel)
+            else:
+                self._historico.registrar(material.codigo, "reserva", registrado_por,
+                                          material.estado.value, responsavel)
+            return self._repo.adicionar(
                 Reserva(material.codigo, responsavel, inicio, fim, registrado_por))
-            self._historico.registrar(material.codigo, "reserva", registrado_por,
-                                      material.estado.value, responsavel)
-            return reserva
 
     def cancelar(self, reserva_id: int, registrado_por: str = "sistema") -> Reserva:
         with self._transacao():
@@ -60,15 +66,19 @@ class ReservaService:
             if reserva.cancelada:
                 raise ReservaInvalida("A reserva já foi cancelada.")
             cancelada = self._repo.cancelar(reserva_id)
-            material = self._materiais.obter(reserva.material_codigo)
-            self._historico.registrar(material.codigo, "cancelamento_reserva", registrado_por,
-                                      material.estado.value, reserva.responsavel)
+            restantes = self._repo.listar_ativas_por_material(reserva.material_codigo)
+            if restantes:
+                material = self._materiais.obter(reserva.material_codigo)
+                self._historico.registrar(material.codigo, "cancelamento_reserva", registrado_por,
+                                          material.estado.value, reserva.responsavel)
+            else:
+                self._materiais.liberar_reserva(reserva.material_codigo, registrado_por,
+                                                reserva.responsavel)
             return cancelada
 
     def listar_ativas(self) -> list[Reserva]:
         return self._repo.listar_ativas()
 
     def _buscar_conflito(self, codigo: str, inicio: date, fim: date) -> Reserva | None:
-        """Primeira reserva ativa do material que divide algum dia com o período pedido."""
         return next((r for r in self._repo.listar_ativas_por_material(codigo)
                      if sobrepoe(inicio, fim, r.inicio, r.fim)), None)
