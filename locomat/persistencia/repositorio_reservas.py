@@ -44,3 +44,9 @@ class RepositorioReservasSQL:
         linhas = self._banco.executar(
             "SELECT * FROM reserva WHERE cancelada = 0 ORDER BY inicio, id").fetchall()
         return [_para_reserva(l) for l in linhas]
+
+    def contar_ativas_por_responsavel(self, responsavel: str) -> int:
+        linha = self._banco.executar(
+            "SELECT COUNT(*) AS total FROM reserva WHERE cancelada = 0"
+            " AND lower(responsavel) = lower(?)", (responsavel,)).fetchone()
+        return int(linha["total"])

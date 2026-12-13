@@ -61,3 +61,15 @@ class ContratoRepositorioReservas:
         self.repo.cancelar(cancelada.id)
         self.assertEqual([r.material_codigo for r in self.repo.listar_ativas()],
                          ["BOLA-001", "SURDO-01"])
+
+    def test_contar_ativas_por_responsavel(self):
+        self.repo.adicionar(reserva(responsavel="Ana", inicio=10, fim=11))
+        self.repo.adicionar(reserva(codigo="SURDO-01", responsavel="Ana", inicio=12, fim=13))
+        self.repo.adicionar(reserva(responsavel="Beto", inicio=14, fim=15))
+        cancelada = self.repo.adicionar(reserva(codigo="SURDO-01", responsavel="Ana",
+                                                inicio=16, fim=17))
+        self.repo.cancelar(cancelada.id)
+        self.assertEqual(self.repo.contar_ativas_por_responsavel("Ana"), 2)
+        self.assertEqual(self.repo.contar_ativas_por_responsavel("ana"), 2)
+        self.assertEqual(self.repo.contar_ativas_por_responsavel("Beto"), 1)
+        self.assertEqual(self.repo.contar_ativas_por_responsavel("Caio"), 0)
