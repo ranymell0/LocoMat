@@ -13,8 +13,8 @@ class EmprestimoInvalido(ValueError):
 
 
 class EmprestimoService:
-    """Interface oferecida: emprestar, devolver, listar_ativos, listar_atrasados e
-    dias_de_atraso (H03 e H04).
+    """Interface oferecida: emprestar, devolver, listar_ativos, listar_atrasados,
+    atrasados_por_responsavel e dias_de_atraso (H03, H04 e M02).
 
     O prazo e o atraso vêm da política injetada (Strategy); o estado do material, do módulo
     materiais; a data de hoje, do relógio injetado (testes não dependem do relógio real).
@@ -61,3 +61,11 @@ class EmprestimoService:
 
     def listar_atrasados(self) -> list[Emprestimo]:
         return [e for e in self._repo.listar_ativos() if self.dias_de_atraso(e) > 0]
+
+    def atrasados_por_responsavel(self) -> list[tuple[str, list[tuple[Emprestimo, int]]]]:
+        """M02: empréstimos em atraso agrupados pelo responsável, com os dias de atraso."""
+        grupos: dict[str, list[tuple[Emprestimo, int]]] = {}
+        for emprestimo in self.listar_atrasados():
+            grupos.setdefault(emprestimo.responsavel, []).append(
+                (emprestimo, self.dias_de_atraso(emprestimo)))
+        return sorted(grupos.items(), key=lambda item: item[0].casefold())
