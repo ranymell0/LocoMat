@@ -1,4 +1,7 @@
-"""Módulo acesso (planejado para a Etapa 3).
+"""Módulo acesso.
 
-Segredo: esconde como os responsáveis autorizados são identificados e autenticados (RN06).
+Segredo: esconde como os responsáveis autorizados são identificados (RN06).
 """
+from locomat.acesso.servico import AcessoNegado, CadastroAcesso
+
+__all__ = ["AcessoNegado", "CadastroAcesso"]

@@ -2,6 +2,7 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager
 from datetime import date
 
+from locomat.acesso import CadastroAcesso
 from locomat.historico import HistoricoService
 from locomat.materiais import EstadoMaterial, MaterialService
 from locomat.reservas.modelo import Reserva
@@ -27,17 +28,22 @@ class ReservaService:
 
     def __init__(self, materiais: MaterialService, historico: HistoricoService,
                  repositorio: RepositorioReservas,
-                 transacao: Callable[[], AbstractContextManager]):
+                 transacao: Callable[[], AbstractContextManager],
+                 acesso: CadastroAcesso | None = None):
         self._materiais = materiais
         self._historico = historico
         self._repo = repositorio
         self._transacao = transacao
+        self._acesso = acesso
 
     def reservar(self, codigo: str, responsavel: str | None, inicio: date, fim: date,
                  registrado_por: str = "sistema") -> Reserva:
         responsavel = (responsavel or "").strip()
         if not responsavel:
             raise ReservaInvalida("Informe o responsável pela reserva.")
+        if self._acesso is not None and not self._acesso.autorizado(responsavel):
+            raise ReservaInvalida(
+                f"{responsavel} não está autorizado a retirar ou reservar material.")
         if fim < inicio:
             raise ReservaInvalida("A data final não pode ser anterior à data inicial.")
         with self._transacao():
@@ -83,5 +89,6 @@ class ReservaService:
         return self._repo.listar_ativas()
 
     def _buscar_conflito(self, codigo: str, inicio: date, fim: date) -> Reserva | None:
+        """Primeira reserva ativa do material que divide algum dia com o período pedido."""
         return next((r for r in self._repo.listar_ativas_por_material(codigo)
                      if sobrepoe(inicio, fim, r.inicio, r.fim)), None)
