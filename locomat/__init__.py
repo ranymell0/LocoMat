@@ -8,10 +8,10 @@ from datetime import date, datetime, timezone
 
 from flask import Flask
 
-from locomat.emprestimos import EmprestimoService, PrazoPadrao
+from locomat.emprestimos import EmprestimoService, PrazoPorTipo
 from locomat.historico import HistoricoService
 from locomat.manutencao import ManutencaoService
-from locomat.materiais import MaterialService
+from locomat.materiais import MaterialService, TipoMaterial
 from locomat.persistencia import (
     Banco,
     RepositorioEmprestimosSQL,
@@ -38,9 +38,13 @@ def create_app(caminho_banco: str | None = None) -> Flask:
     materiais = MaterialService(RepositorioMateriaisSQL(banco), historico, banco.transacao)
     manutencao = ManutencaoService(materiais, RepositorioReparosSQL(banco), banco.transacao,
                                    lambda: datetime.now(timezone.utc))
-    # A política de prazo é escolhida aqui (RN01): trocar a regra é trocar esta linha.
+    # M01: a política por tipo é escolhida aqui (RN01); trocar a regra é trocar esta linha.
+    politica = PrazoPorTipo({
+        TipoMaterial.ESPORTIVO: 7,
+        TipoMaterial.INSTRUMENTO_BATERIA: 1,
+    })
     emprestimos = EmprestimoService(materiais, RepositorioEmprestimosSQL(banco), banco.transacao,
-                                    PrazoPadrao(), date.today)
+                                    politica, date.today)
     reservas = ReservaService(materiais, historico, RepositorioReservasSQL(banco), banco.transacao)
 
     app = Flask(__name__, template_folder="web/templates")
