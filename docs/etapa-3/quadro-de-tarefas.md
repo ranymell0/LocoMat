@@ -1,44 +1,29 @@
 # Quadro de tarefas (Kanban) do LocoMat
 
-Quadro de uso do grupo, no estado ao fim da Etapa 3. A imagem
-[imagens/quadro-de-tarefas.png](imagens/quadro-de-tarefas.png) é a mesma do documento da etapa (seção 8.4).
-Para usar: mover o cartão de coluna ao mudar de situação e registrar autor, revisor e número do PR ao concluir.
+Quadro de uso do grupo. Regras: um cartão por história ou entrega; cada cartão tem um responsável;
+só vai para **Concluído** com PR mesclado, revisão aprovada por outro integrante e pipeline verde.
 
-Regras do quadro: um cartão por história ou entrega; cada cartão tem um responsável; só vai para
-**Concluído** com PR mesclado, revisão aprovada por outro integrante e pipeline verde.
+## A fazer (após a release)
 
-## A fazer (Etapa 4 e incremento 2)
+| Cartão | Responsável | Observação |
+|---|---|---|
+| Vídeo final (pitch ≤ 5 min) | Todos | Template 25 |
+| Sessão de aceitação + termo | Todos | Templates 6 e 23 |
+| Relatório final SBC | Todos | 6–8 páginas |
+| Avaliação individual | Cada um | Relatório + vídeo |
 
-| Cartão | Responsável (autor) | Revisor | Estimativa | Quando |
-|---|---|---|---|---|
-| M01: prazo de devolução por tipo de material (`PrazoPorTipo`) | Marco | Weder | 3 h | Etapa 4, branch `mudanca/m01` |
-| Medir o impacto da M01 e comparar com a previsão | Rany | Marco | 1 h | Etapa 4 (`git diff --stat` e horas reais) |
-| M02: lista de empréstimos em atraso por responsável | Marco | Rany | 4 h | Incremento 2 |
-| M03: limite de 3 reservas ativas por pessoa | Weder | Marco | 4 h | Incremento 2 |
-| Reserva alterar o estado do material | Rany | Weder | 5 h | Incremento 2 |
-| Módulo `acesso`: responsáveis autorizados | Weder | Rany | 6 h | Incremento 2 |
-| Testes que faltam: `materiais/servico` e rotas | Rany | Weder | 2 h | Incremento 2 |
+## Concluído (Etapa 4 / incremento 2)
 
-Critérios da distribuição: o autor de cada cartão nunca é o revisor; cada um revisa pelo menos dois cartões e
-Weder, que revisou poucos PRs na Etapa 3, revisa três; o dono do padrão pega o que mexe nele (Rany: State e
-estado da reserva; Marco: prazo e atraso; Weder: reservas e acesso).
-
-| Integrante | Cartões como autor | Horas como autor | Cartões como revisor |
+| Cartão | Responsável (autor) | Revisor | Branch |
 |---|---|---|---|
-| Rany | 3 (medição, reserva e estado, testes) | 8 h | 2 (M02, acesso) |
-| Marco | 2 (M01, M02) | 7 h | 2 (medição, M03) |
-| Weder | 2 (M03, acesso) | 10 h | 3 (M01, reserva e estado, testes) |
-## Em andamento
-
-| Cartão | Responsável | Observação |
-|---|---|---|
-| Gravação do vídeo de demonstração (até 5 min) | Todos | Roteiro em `docs/etapa-3/roteiro-video.md` |
-
-## Em revisão
-
-| Cartão | Responsável | Observação |
-|---|---|---|
-| Roteiro do vídeo de demonstração | Todos | Revisão cruzada do grupo |
+| M01: prazo por tipo (`PrazoPorTipo`) | Marco | Weder | `mudanca/m01` |
+| Medir impacto da M01 | Rany | Marco | `etapa-4/impacto-m01` |
+| Reserva alterar o estado do material | Rany | Weder | `incremento-2/reserva-estado` |
+| M03: limite de 3 reservas ativas | Weder | Marco | `incremento-2/m03-limite-reservas` |
+| M02: atrasos por responsável | Marco | Rany | `incremento-2/m02-atrasos` |
+| Módulo `acesso` (RN06) | Weder | Rany | `incremento-2/acesso` |
+| Testes faltantes (materiais/web) | Rany | Weder | `incremento-2/testes` |
+| Fechamento: LEIAME, métricas, README, v1.0 | Weder | Marco | `etapa-4/fechamento` |
 
 ## Concluído (Etapa 3)
 
