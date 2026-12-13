@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="h4">Responsáveis autorizados</h1>
+<p class="text-muted">Somente nomes desta lista podem retirar ou reservar material (RN06).</p>
+<form method="post" action="{{ url_for('acesso.cadastrar') }}" class="row g-2 mb-4">
+  <div class="col-md-6"><input class="form-control" name="nome" placeholder="Nome do responsável" required></div>
+  <div class="col-md-3"><button class="btn btn-primary w-100">Autorizar</button></div>
+</form>
+<ul class="list-group">
+  {% for nome in nomes %}
+    <li class="list-group-item">{{ nome }}</li>
+  {% else %}
+    <li class="list-group-item text-muted">Nenhum responsável autorizado.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -8,6 +8,7 @@ from datetime import date, datetime, timezone
 
 from flask import Flask
 
+from locomat.acesso import CadastroAcesso
 from locomat.emprestimos import EmprestimoService, PrazoPorTipo
 from locomat.historico import HistoricoService
 from locomat.manutencao import ManutencaoService
@@ -23,9 +24,15 @@ from locomat.persistencia import (
 from locomat.reservas import ReservaService
 from locomat.web import (
     criar_blueprint,
+    criar_blueprint_acesso,
     criar_blueprint_emprestimos,
     criar_blueprint_manutencao,
     criar_blueprint_reservas,
+)
+
+# Responsáveis de demonstração (RN06); em produção a lista seria mantida pela diretoria.
+RESPONSAVEIS_INICIAIS = (
+    "Ana", "Beto", "Caio", "Lucas", "Marco", "Rany", "Weder",
 )
 
 
@@ -34,6 +41,7 @@ def create_app(caminho_banco: str | None = None) -> Flask:
     banco = Banco(caminho)
     banco.criar_esquema()
 
+    acesso = CadastroAcesso(RESPONSAVEIS_INICIAIS)
     historico = HistoricoService(RepositorioHistoricoSQL(banco))
     materiais = MaterialService(RepositorioMateriaisSQL(banco), historico, banco.transacao)
     manutencao = ManutencaoService(materiais, RepositorioReparosSQL(banco), banco.transacao,
@@ -44,8 +52,9 @@ def create_app(caminho_banco: str | None = None) -> Flask:
         TipoMaterial.INSTRUMENTO_BATERIA: 1,
     })
     emprestimos = EmprestimoService(materiais, RepositorioEmprestimosSQL(banco), banco.transacao,
-                                    politica, date.today)
-    reservas = ReservaService(materiais, historico, RepositorioReservasSQL(banco), banco.transacao)
+                                    politica, date.today, acesso)
+    reservas = ReservaService(materiais, historico, RepositorioReservasSQL(banco), banco.transacao,
+                              acesso)
 
     app = Flask(__name__, template_folder="web/templates")
     app.config["SECRET_KEY"] = os.environ.get("LOCOMAT_SECRET", "dev-apenas-para-desenvolvimento")
@@ -53,5 +62,7 @@ def create_app(caminho_banco: str | None = None) -> Flask:
     app.register_blueprint(criar_blueprint_emprestimos(emprestimos, materiais))
     app.register_blueprint(criar_blueprint_reservas(reservas, materiais))
     app.register_blueprint(criar_blueprint_manutencao(manutencao, materiais))
+    app.register_blueprint(criar_blueprint_acesso(acesso))
     app.extensions["locomat_banco"] = banco
+    app.extensions["locomat_acesso"] = acesso
     return app

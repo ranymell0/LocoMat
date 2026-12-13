@@ -2,6 +2,7 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager
 from datetime import date
 
+from locomat.acesso import CadastroAcesso
 from locomat.emprestimos.modelo import Emprestimo
 from locomat.emprestimos.politicas import PoliticaDePrazo
 from locomat.emprestimos.portas import RepositorioEmprestimos
@@ -22,18 +23,22 @@ class EmprestimoService:
 
     def __init__(self, materiais: MaterialService, repositorio: RepositorioEmprestimos,
                  transacao: Callable[[], AbstractContextManager], politica: PoliticaDePrazo,
-                 relogio: Callable[[], date]):
+                 relogio: Callable[[], date], acesso: CadastroAcesso | None = None):
         self._materiais = materiais
         self._repo = repositorio
         self._transacao = transacao
         self._politica = politica
         self._relogio = relogio
+        self._acesso = acesso
 
     def emprestar(self, codigo: str, responsavel: str | None,
                   registrado_por: str = "sistema") -> Emprestimo:
         responsavel = (responsavel or "").strip()
         if not responsavel:
             raise EmprestimoInvalido("Informe o responsável pelo empréstimo.")
+        if self._acesso is not None and not self._acesso.autorizado(responsavel):
+            raise EmprestimoInvalido(
+                f"{responsavel} não está autorizado a retirar ou reservar material.")
         # Estado do material, movimento e empréstimo são gravados juntos ou não são gravados.
         with self._transacao():
             material = self._materiais.emprestar(codigo, registrado_por, responsavel)

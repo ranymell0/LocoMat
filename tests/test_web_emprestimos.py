@@ -44,10 +44,14 @@ class EmprestimoPelaWebTest(unittest.TestCase):
         resp = self.cliente.post("/emprestimos/BOLA-001/devolver", follow_redirects=True)
         self.assertIn("Não há empréstimo em aberto para BOLA-001.", self.html(resp))
 
-    def test_pagina_de_atrasos_vazia(self):
+    def test_pagina_de_atrasos_vazia_e_responsavel_nao_autorizado(self):
         html = self.html(self.cliente.get("/emprestimos/atrasos"))
         self.assertIn("Nenhum empréstimo em atraso.", html)
+        resp = self.cliente.post("/emprestimos", follow_redirects=True,
+                                 data={"codigo": "BOLA-001", "responsavel": "Intruso"})
+        self.assertIn("não está autorizado", self.html(resp))
 
 
 if __name__ == "__main__":
     unittest.main()
+
